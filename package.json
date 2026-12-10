@@ -1,0 +1,67 @@
+{
+  "name": "opencode-context-dashboard",
+  "version": "0.1.0",
+  "description": "High-density ChatGPT subscription quota and future context telemetry dashboard for OpenCode Desktop.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/server/index.js",
+    "./rpc": "./dist/server/shared/rpc.js",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "REFERENCES.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "npm run build:server && npm run build:gui",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:gui": "vite build --config vite.gui.config.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.gui.json",
+    "test": "npm run build:server && npm run build:gui && node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "chatgpt",
+    "openai",
+    "quota",
+    "subscription",
+    "desktop",
+    "gui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wycocoyu/opencode-context-dashboard.git"
+  },
+  "homepage": "https://github.com/wycocoyu/opencode-context-dashboard#readme",
+  "bugs": {
+    "url": "https://github.com/wycocoyu/opencode-context-dashboard/issues"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.5.1",
+    "solid-js": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.5.1",
+    "@types/node": "26.6.11",
+    "solid-js": "1.9.20",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-solid": "2.11.17"
+  }
+}
