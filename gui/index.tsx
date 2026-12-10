@@ -276,6 +276,13 @@ export default Plugin.define({
       refreshStats: () => setStatsNonce((value) => value + 1),
     }
 
+    createEffect(() => {
+      const session = ctx.sessions.current()
+      const opened = session ? ctx.layout.side.opened(session) : false
+      if (typeof document === "undefined") return
+      document.documentElement.setAttribute("data-ocd-side-panel", opened ? "open" : "closed")
+    })
+
     const contextRefreshKey = createMemo(() => {
       const snapshot = metrics()
       return `${ctx.router.path()}:${snapshot?.totals.steps ?? 0}:${snapshot?.totals.compactions ?? 0}:${contextNonce()}`
@@ -422,6 +429,7 @@ export default Plugin.define({
     onCleanup(() => {
       clearInterval(timer)
       for (const stop of stopEvents) stop()
+      if (typeof document !== "undefined") document.documentElement.removeAttribute("data-ocd-side-panel")
     })
   },
 })

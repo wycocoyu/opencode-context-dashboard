@@ -1,4 +1,59 @@
+const INLINE_SCOPE = `html:not([data-ocd-side-panel="open"]) [data-component="session-composer-dock"]:not(:has([data-component="session-activity-chips"])):not(:has([data-component="session-todo-pill"])):not(:has([data-action="composer-alternate-delivery"])):not(:has([data-action="composer-exit-shell"]))`
+const INLINE_LANE = `${INLINE_SCOPE} [data-component="session-composer-lane"]`
+
 export const STYLE = `
+@media (min-width: 1200px) and (hover: hover) {
+  ${INLINE_LANE} {
+    bottom: 8px !important;
+    z-index: 80;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    padding: 0 !important;
+    padding-inline-end: 51px !important;
+  }
+
+  ${INLINE_LANE} [data-component="session-plugin-pills"] {
+    gap: 1px !important;
+  }
+
+  ${INLINE_LANE} [data-slot="session-plugin-pill"] {
+    height: 28px !important;
+    padding-inline: 7px !important;
+    border-color: transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--v2-text-text-muted) !important;
+    font-size: 12px !important;
+    font-weight: 440 !important;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-compact, 16px) !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  ${INLINE_LANE} [data-slot="session-plugin-pill"] [data-composer-pill-icon] {
+    display: none !important;
+  }
+
+  ${INLINE_LANE} [data-slot="session-plugin-pill"]:hover:not(:active, [data-expanded]) {
+    color: var(--v2-text-text-base) !important;
+    background-image: linear-gradient(var(--v2-overlay-simple-overlay-hover), var(--v2-overlay-simple-overlay-hover)) !important;
+  }
+
+  ${INLINE_LANE} [data-slot="session-plugin-pill"]:active:not([data-expanded]) {
+    background-image: linear-gradient(var(--v2-overlay-simple-overlay-pressed), var(--v2-overlay-simple-overlay-pressed)) !important;
+  }
+
+  ${INLINE_LANE} [data-slot="session-plugin-pill"][data-expanded] {
+    color: var(--v2-text-text-base) !important;
+    background-image: linear-gradient(var(--v2-overlay-simple-overlay-hover), var(--v2-overlay-simple-overlay-hover)) !important;
+  }
+
+  ${INLINE_SCOPE} [data-slot="composer-controls"] {
+    margin-inline-end: 320px !important;
+  }
+}
+
 .ocd-popover,
 .ocd-panel {
   --ocd-text: var(--v2-text-text-base, #ececec);
