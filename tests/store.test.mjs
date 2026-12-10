@@ -20,11 +20,11 @@ function usage(percentRemaining = 89) {
   }
 }
 
-function oauthLogin() {
+function oauthLogin(label = "ChatGPT") {
   return {
     state: "oauth",
     integrationID: "openai",
-    label: "ChatGPT",
+    label,
     methodID: "oauth",
     accessToken: "secret-access-token",
     refreshToken: "secret-refresh-token",
@@ -130,6 +130,36 @@ test("turn refreshes are throttled but manual refreshes are not", async () => {
   assert.equal(calls, 1)
   await store.refresh("manual")
   assert.equal(calls, 2)
+})
+
+test("auth labels redact email-shaped account identifiers", async () => {
+  const store = createQuotaStore({
+    now: () => now,
+    resolveLogin: async () => oauthLogin("person@example.com"),
+    fetchUsage: async () => ({ ok: true, usage: usage() }),
+  })
+  const snapshot = await store.refresh("startup")
+  assert.equal(snapshot.auth.label, "[redacted-email]")
+  assert.equal(JSON.stringify(snapshot).includes("person@example.com"), false)
+})
+
+test("quota snapshot listener failure does not fail a successful refresh", async () => {
+  const store = createQuotaStore({
+    now: () => now,
+    resolveLogin: async () => oauthLogin(),
+    fetchUsage: async () => ({ ok: true, usage: usage(66) }),
+    onSnapshot: () => {
+      throw new Error("listener boom")
+    },
+  })
+  const warn = console.warn
+  console.warn = () => {}
+  try {
+    const snapshot = await store.refresh("startup")
+    assert.equal(snapshot.usage.windows[0].percentRemaining, 66)
+  } finally {
+    console.warn = warn
+  }
 })
 
 test("stored snapshots load only when they have the expected version and shape", async () => {

@@ -23,6 +23,7 @@ function hostModules() {
       }]
     },
     createMemo: (compute) => compute,
+    createEffect: (effect) => effect(),
     onCleanup: (cleanup) => cleanups.push(cleanup),
     Show: () => null,
     For: () => null,
@@ -36,6 +37,12 @@ function hostModules() {
       insert: () => {},
       createComponent: (component) => (typeof component === "function" ? component() : null),
       spread: (props) => props,
+      delegateEvents: () => {},
+      effect: () => {},
+      memo: (value) => value,
+      setAttribute: () => {},
+      setStyleProperty: () => {},
+      className: () => {},
     },
     gui: {
       ...tokens,
@@ -89,9 +96,31 @@ test("desktop GUI bundle keeps host modules external and registers its four surf
     },
   }
   const additions = []
+  let sideOpen = false
+  const metrics = {
+    version: 1,
+    revision: 1,
+    updatedAt: 1,
+    totals: {
+      sessions: 0,
+      runningSessions: 0,
+      subagents: 0,
+      steps: 0,
+      compactions: 0,
+      cost: 0,
+      tokens: { input: 0, output: 0, reasoning: 0, cacheRead: 0, cacheWrite: 0 },
+    },
+    sessions: [],
+    requests: [],
+    compactions: [],
+    models: [],
+  }
   const rpcClient = {
     snapshot: async () => ({ snapshot }),
+    metrics: async () => ({ metrics }),
     refresh: async () => ({ snapshot }),
+    contextPolicy: async () => ({ policy: { version: 1, strategy: "inherit", updatedAt: 1, auth: { state: "configured", methodID: "chatgpt-browser", chatgpt: true }, models: [] } }),
+    setContextPolicy: async () => ({ policy: { version: 1, strategy: "inherit", updatedAt: 1, auth: { state: "configured", methodID: "chatgpt-browser", chatgpt: true }, models: [] } }),
     events: { on: () => () => {} },
   }
   const ctx = {
@@ -101,12 +130,20 @@ test("desktop GUI bundle keeps host modules external and registers its four surf
       return rpcClient
     } },
     sessions: { current: () => undefined },
-    layout: { open: () => {} },
+    router: { path: () => "", routing: () => false },
+    layout: { open: () => {}, side: { opened: () => sideOpen } },
     add: (token, item) => {
       additions.push({ token, item })
       return () => {}
     },
     ui: {},
+    t: (key) => ({
+      "dash.title": "Context dashboard",
+      "dash.context": "Context",
+      "menu.dashboard": "Context dashboard",
+      "command.context.title": "Show context dashboard",
+      "command.quota.title": "Show ChatGPT quota",
+    })[key] ?? key,
   }
 
   let definition
@@ -124,17 +161,27 @@ test("desktop GUI bundle keeps host modules external and registers its four surf
   assert.equal(byToken(host.tokens.Style).length, 1)
   assert.equal(byToken(host.tokens.Panel).length, 1)
   assert.equal(byToken(host.tokens.MenuItem).length, 1)
-  assert.equal(byToken(host.tokens.Command).length, 1)
-  assert.equal(byToken(host.tokens.ComposerPill).length, 1)
+  assert.equal(byToken(host.tokens.Command).length, 2)
+  assert.equal(byToken(host.tokens.ComposerPill).length, 4)
 
-  const [panel] = byToken(host.tokens.Panel)
+  const [panelRegistration] = byToken(host.tokens.Panel)
+  const panel = typeof panelRegistration === "function" ? panelRegistration() : panelRegistration
   assert.deepEqual(panel.list({ open: [] }), [])
-  assert.deepEqual(panel.list({ open: ["quota"] }), [{ id: "quota", title: "ChatGPT quota" }])
+  assert.deepEqual(panel.list({ open: ["context-dashboard"] }), [{ id: "context-dashboard", title: "Context dashboard" }])
 
-  const [pill] = byToken(host.tokens.ComposerPill)
-  const view = pill.show({})
-  assert.equal(view.label, "GPT 86% 7d")
-  assert.equal(view.tone, "success")
-  assert.equal(view.icon, "window-analytics")
+  const pills = byToken(host.tokens.ComposerPill)
+  const byID = Object.fromEntries(pills.map((pill) => [pill.id, pill]))
+  const quotaView = byID.quota.show({})
+  assert.equal(quotaView.label, "GPT 86% 7d")
+  assert.equal(quotaView.tone, "success")
+  assert.equal(quotaView.icon, "window-analytics")
+  assert.equal(byID.context.show({}).label, "CTX —")
+  assert.equal(byID.speed.show({}).label, "OUT —")
+  assert.equal(byID.cache.show({}).label, "HIT —")
+  sideOpen = true
+  assert.equal(byID.quota.show({}).label, "86% 7d")
+  assert.equal(byID.context.show({}).label, "CTX —")
+  assert.equal(byID.speed.show({}).label, "OUT —")
+  assert.equal(byID.cache.show({}).label, "HIT —")
   for (const cleanup of host.cleanups) cleanup()
 })

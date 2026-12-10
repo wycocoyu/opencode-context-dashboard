@@ -60,7 +60,7 @@ function publicAuth(login: ResolvedOpenAILogin): AuthSnapshot {
   return {
     state,
     ...(login.integrationID ? { integrationID: login.integrationID } : {}),
-    ...(login.label ? { label: login.label } : {}),
+    ...(login.label ? { label: cleanResolveError(login.label) } : {}),
     ...(login.methodID ? { methodID: login.methodID } : {}),
     ...(login.expiresAt !== undefined ? { expiresAt: login.expiresAt } : {}),
     ...("message" in login && login.message ? { message: login.message } : {}),
@@ -105,7 +105,11 @@ export function createQuotaStore(options: QuotaStoreOptions): QuotaStore {
   async function publish(snapshot: QuotaSnapshot): Promise<QuotaSnapshot> {
     current = snapshot
     await persist(snapshot)
-    await options.onSnapshot?.(snapshot)
+    try {
+      await options.onSnapshot?.(snapshot)
+    } catch (error) {
+      console.warn(`[opencode-context-dashboard] quota snapshot listener failed: ${cleanResolveError(error)}`)
+    }
     return snapshot
   }
 

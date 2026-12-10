@@ -1,7 +1,7 @@
 {
   "name": "opencode-context-dashboard",
-  "version": "0.1.0",
-  "description": "High-density ChatGPT subscription quota and future context telemetry dashboard for OpenCode Desktop.",
+  "version": "0.2.0",
+  "description": "High-density context, throughput, cache, compaction, model usage, and ChatGPT quota dashboard for OpenCode Desktop.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -33,6 +33,9 @@
     "openai",
     "quota",
     "subscription",
+    "context",
+    "cache",
+    "compaction",
     "desktop",
     "gui"
   ],

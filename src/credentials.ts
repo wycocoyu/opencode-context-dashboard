@@ -11,7 +11,6 @@ export type ResolvedOpenAILogin =
       readonly label: string
       readonly methodID?: string
       readonly accessToken: string
-      readonly refreshToken?: string
       readonly expiresAt?: number
       readonly accountID?: string
     }
@@ -142,7 +141,6 @@ async function resolveOne(
       message: "The OAuth login has no access token",
     }
   }
-  const refreshToken = trimmedText(value.refresh)
   const expiresAt = typeof value.expires === "number" && Number.isFinite(value.expires) ? value.expires : undefined
   const common = {
     integrationID,
@@ -162,7 +160,6 @@ async function resolveOne(
     state: "oauth",
     ...common,
     accessToken,
-    ...(refreshToken ? { refreshToken } : {}),
     ...(chatGPTAccountID(accessToken, fields) ? { accountID: chatGPTAccountID(accessToken, fields) } : {}),
   }
 }

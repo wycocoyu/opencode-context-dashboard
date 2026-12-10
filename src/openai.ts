@@ -72,7 +72,7 @@ export async function queryChatGPTUsage(options: {
     const response = await fetchImpl(CHATGPT_USAGE_URL, {
       headers: {
         Authorization: `Bearer ${credential.accessToken}`,
-        "User-Agent": "OpenCode-Context-Dashboard/0.1",
+        "User-Agent": "OpenCode-Context-Dashboard/0.2",
         ...(credential.accountID ? { "ChatGPT-Account-Id": credential.accountID } : {}),
       },
       signal: controller.signal,
