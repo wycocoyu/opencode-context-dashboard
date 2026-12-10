@@ -1,8 +1,8 @@
-const INLINE_SCOPE = `html:not([data-ocd-side-panel="open"]) [data-component="session-composer-dock"]:not(:has([data-component="session-activity-chips"])):not(:has([data-component="session-todo-pill"])):not(:has([data-action="composer-alternate-delivery"])):not(:has([data-action="composer-exit-shell"]))`
+const INLINE_SCOPE = `html:not([data-ocd-side-panel="open"]):not([data-timeline-width="focused"]) [data-component="session-composer-dock"]:not(:has([data-component="session-activity-chips"])):not(:has([data-component="session-todo-pill"])):not(:has([data-action="composer-alternate-delivery"])):not(:has([data-action="composer-exit-shell"]))`
 const INLINE_LANE = `${INLINE_SCOPE} [data-component="session-composer-lane"]`
 
 export const STYLE = `
-@media (min-width: 1200px) and (hover: hover) {
+@media (min-width: 1024px) and (hover: hover) {
   ${INLINE_LANE} {
     bottom: 8px !important;
     z-index: 80;
@@ -18,7 +18,7 @@ export const STYLE = `
 
   ${INLINE_LANE} [data-slot="session-plugin-pill"] {
     height: 28px !important;
-    padding-inline: 7px !important;
+    padding-inline: 5px !important;
     border-color: transparent !important;
     border-radius: 7px !important;
     background: transparent !important;
@@ -50,7 +50,7 @@ export const STYLE = `
   }
 
   ${INLINE_SCOPE} [data-slot="composer-controls"] {
-    margin-inline-end: 320px !important;
+    margin-inline-end: 280px !important;
   }
 }
 
